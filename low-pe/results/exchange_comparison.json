@@ -1,0 +1,1772 @@
+{
+  "XETRA": {
+    "universe": "XETRA",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 0,
+    "invested_periods": 100,
+    "avg_stocks_when_invested": 20.3,
+    "portfolio": {
+      "total_return": 166999.09,
+      "cagr": 34.56,
+      "max_drawdown": -40.79,
+      "annualized_volatility": 47.76,
+      "sharpe_ratio": 0.682
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": 26.92,
+    "win_rate_vs_spy": 55.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 15.64,
+        "spy": -10.5,
+        "excess": 26.14
+      },
+      {
+        "year": 2001,
+        "portfolio": 14.33,
+        "spy": -9.17,
+        "excess": 23.5
+      },
+      {
+        "year": 2002,
+        "portfolio": 12.94,
+        "spy": -19.92,
+        "excess": 32.86
+      },
+      {
+        "year": 2003,
+        "portfolio": 94.66,
+        "spy": 24.12,
+        "excess": 70.54
+      },
+      {
+        "year": 2004,
+        "portfolio": 34.45,
+        "spy": 10.24,
+        "excess": 24.21
+      },
+      {
+        "year": 2005,
+        "portfolio": 280.99,
+        "spy": 7.17,
+        "excess": 273.82
+      },
+      {
+        "year": 2006,
+        "portfolio": 253.9,
+        "spy": 13.65,
+        "excess": 240.26
+      },
+      {
+        "year": 2007,
+        "portfolio": 78.4,
+        "spy": 4.4,
+        "excess": 74.0
+      },
+      {
+        "year": 2008,
+        "portfolio": -27.86,
+        "spy": -34.31,
+        "excess": 6.45
+      },
+      {
+        "year": 2009,
+        "portfolio": 39.14,
+        "spy": 24.73,
+        "excess": 14.4
+      },
+      {
+        "year": 2010,
+        "portfolio": 19.29,
+        "spy": 14.31,
+        "excess": 4.98
+      },
+      {
+        "year": 2011,
+        "portfolio": -2.21,
+        "spy": 2.46,
+        "excess": -4.67
+      },
+      {
+        "year": 2012,
+        "portfolio": 8.28,
+        "spy": 17.09,
+        "excess": -8.81
+      },
+      {
+        "year": 2013,
+        "portfolio": 9.51,
+        "spy": 27.77,
+        "excess": -18.27
+      },
+      {
+        "year": 2014,
+        "portfolio": 21.9,
+        "spy": 14.5,
+        "excess": 7.41
+      },
+      {
+        "year": 2015,
+        "portfolio": 7.45,
+        "spy": -0.12,
+        "excess": 7.57
+      },
+      {
+        "year": 2016,
+        "portfolio": 33.02,
+        "spy": 14.45,
+        "excess": 18.57
+      },
+      {
+        "year": 2017,
+        "portfolio": 55.86,
+        "spy": 21.64,
+        "excess": 34.22
+      },
+      {
+        "year": 2018,
+        "portfolio": -11.11,
+        "spy": -5.15,
+        "excess": -5.96
+      },
+      {
+        "year": 2019,
+        "portfolio": 85.68,
+        "spy": 32.31,
+        "excess": 53.36
+      },
+      {
+        "year": 2020,
+        "portfolio": 139.71,
+        "spy": 15.64,
+        "excess": 124.07
+      },
+      {
+        "year": 2021,
+        "portfolio": 33.28,
+        "spy": 31.26,
+        "excess": 2.02
+      },
+      {
+        "year": 2022,
+        "portfolio": -21.23,
+        "spy": -18.99,
+        "excess": -2.24
+      },
+      {
+        "year": 2023,
+        "portfolio": 18.59,
+        "spy": 26.0,
+        "excess": -7.41
+      },
+      {
+        "year": 2024,
+        "portfolio": -4.29,
+        "spy": 25.28,
+        "excess": -29.57
+      }
+    ],
+    "runtime_seconds": 7.1
+  },
+  "NSE": {
+    "universe": "NSE",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 10,
+    "invested_periods": 90,
+    "avg_stocks_when_invested": 24.2,
+    "portfolio": {
+      "total_return": 23683.03,
+      "cagr": 24.47,
+      "max_drawdown": -70.62,
+      "annualized_volatility": 38.35,
+      "sharpe_ratio": 0.586
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": 16.82,
+    "win_rate_vs_spy": 64.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 0.0,
+        "spy": -10.5,
+        "excess": 10.5
+      },
+      {
+        "year": 2001,
+        "portfolio": 0.0,
+        "spy": -9.17,
+        "excess": 9.17
+      },
+      {
+        "year": 2002,
+        "portfolio": -5.61,
+        "spy": -19.92,
+        "excess": 14.31
+      },
+      {
+        "year": 2003,
+        "portfolio": 109.37,
+        "spy": 24.12,
+        "excess": 85.25
+      },
+      {
+        "year": 2004,
+        "portfolio": 32.27,
+        "spy": 10.24,
+        "excess": 22.03
+      },
+      {
+        "year": 2005,
+        "portfolio": 49.17,
+        "spy": 7.17,
+        "excess": 42.0
+      },
+      {
+        "year": 2006,
+        "portfolio": 61.05,
+        "spy": 13.65,
+        "excess": 47.4
+      },
+      {
+        "year": 2007,
+        "portfolio": 138.44,
+        "spy": 4.4,
+        "excess": 134.04
+      },
+      {
+        "year": 2008,
+        "portfolio": -68.39,
+        "spy": -34.31,
+        "excess": -34.08
+      },
+      {
+        "year": 2009,
+        "portfolio": 164.89,
+        "spy": 24.73,
+        "excess": 140.16
+      },
+      {
+        "year": 2010,
+        "portfolio": 15.62,
+        "spy": 14.31,
+        "excess": 1.31
+      },
+      {
+        "year": 2011,
+        "portfolio": -41.5,
+        "spy": 2.46,
+        "excess": -43.96
+      },
+      {
+        "year": 2012,
+        "portfolio": 36.15,
+        "spy": 17.09,
+        "excess": 19.06
+      },
+      {
+        "year": 2013,
+        "portfolio": -6.53,
+        "spy": 27.77,
+        "excess": -34.3
+      },
+      {
+        "year": 2014,
+        "portfolio": 123.89,
+        "spy": 14.5,
+        "excess": 109.39
+      },
+      {
+        "year": 2015,
+        "portfolio": 35.08,
+        "spy": -0.12,
+        "excess": 35.2
+      },
+      {
+        "year": 2016,
+        "portfolio": 11.22,
+        "spy": 14.45,
+        "excess": -3.24
+      },
+      {
+        "year": 2017,
+        "portfolio": 73.0,
+        "spy": 21.64,
+        "excess": 51.36
+      },
+      {
+        "year": 2018,
+        "portfolio": -30.04,
+        "spy": -5.15,
+        "excess": -24.89
+      },
+      {
+        "year": 2019,
+        "portfolio": -10.27,
+        "spy": 32.31,
+        "excess": -42.58
+      },
+      {
+        "year": 2020,
+        "portfolio": 42.63,
+        "spy": 15.64,
+        "excess": 26.99
+      },
+      {
+        "year": 2021,
+        "portfolio": 113.03,
+        "spy": 31.26,
+        "excess": 81.76
+      },
+      {
+        "year": 2022,
+        "portfolio": 1.74,
+        "spy": -18.99,
+        "excess": 20.73
+      },
+      {
+        "year": 2023,
+        "portfolio": 63.34,
+        "spy": 26.0,
+        "excess": 37.34
+      },
+      {
+        "year": 2024,
+        "portfolio": 19.49,
+        "spy": 25.28,
+        "excess": -5.79
+      }
+    ],
+    "runtime_seconds": 7.8
+  },
+  "HKSE": {
+    "universe": "HKSE",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 0,
+    "invested_periods": 100,
+    "avg_stocks_when_invested": 27.3,
+    "portfolio": {
+      "total_return": 5799.09,
+      "cagr": 17.71,
+      "max_drawdown": -62.42,
+      "annualized_volatility": 41.45,
+      "sharpe_ratio": 0.379
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": 10.07,
+    "win_rate_vs_spy": 58.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": -5.7,
+        "spy": -10.5,
+        "excess": 4.8
+      },
+      {
+        "year": 2001,
+        "portfolio": 9.86,
+        "spy": -9.17,
+        "excess": 19.03
+      },
+      {
+        "year": 2002,
+        "portfolio": -1.84,
+        "spy": -19.92,
+        "excess": 18.08
+      },
+      {
+        "year": 2003,
+        "portfolio": 93.55,
+        "spy": 24.12,
+        "excess": 69.43
+      },
+      {
+        "year": 2004,
+        "portfolio": 11.27,
+        "spy": 10.24,
+        "excess": 1.04
+      },
+      {
+        "year": 2005,
+        "portfolio": 6.56,
+        "spy": 7.17,
+        "excess": -0.61
+      },
+      {
+        "year": 2006,
+        "portfolio": 46.77,
+        "spy": 13.65,
+        "excess": 33.13
+      },
+      {
+        "year": 2007,
+        "portfolio": 62.16,
+        "spy": 4.4,
+        "excess": 57.75
+      },
+      {
+        "year": 2008,
+        "portfolio": -59.76,
+        "spy": -34.31,
+        "excess": -25.45
+      },
+      {
+        "year": 2009,
+        "portfolio": 167.61,
+        "spy": 24.73,
+        "excess": 142.88
+      },
+      {
+        "year": 2010,
+        "portfolio": 6.2,
+        "spy": 14.31,
+        "excess": -8.11
+      },
+      {
+        "year": 2011,
+        "portfolio": -25.62,
+        "spy": 2.46,
+        "excess": -28.09
+      },
+      {
+        "year": 2012,
+        "portfolio": 62.55,
+        "spy": 17.09,
+        "excess": 45.46
+      },
+      {
+        "year": 2013,
+        "portfolio": 7.96,
+        "spy": 27.77,
+        "excess": -19.81
+      },
+      {
+        "year": 2014,
+        "portfolio": 39.18,
+        "spy": 14.5,
+        "excess": 24.69
+      },
+      {
+        "year": 2015,
+        "portfolio": 15.51,
+        "spy": -0.12,
+        "excess": 15.63
+      },
+      {
+        "year": 2016,
+        "portfolio": 10.83,
+        "spy": 14.45,
+        "excess": -3.62
+      },
+      {
+        "year": 2017,
+        "portfolio": 40.28,
+        "spy": 21.64,
+        "excess": 18.64
+      },
+      {
+        "year": 2018,
+        "portfolio": 5.58,
+        "spy": -5.15,
+        "excess": 10.73
+      },
+      {
+        "year": 2019,
+        "portfolio": -8.03,
+        "spy": 32.31,
+        "excess": -40.34
+      },
+      {
+        "year": 2020,
+        "portfolio": 10.35,
+        "spy": 15.64,
+        "excess": -5.28
+      },
+      {
+        "year": 2021,
+        "portfolio": 16.34,
+        "spy": 31.26,
+        "excess": -14.92
+      },
+      {
+        "year": 2022,
+        "portfolio": -17.89,
+        "spy": -18.99,
+        "excess": 1.1
+      },
+      {
+        "year": 2023,
+        "portfolio": -1.35,
+        "spy": 26.0,
+        "excess": -27.35
+      },
+      {
+        "year": 2024,
+        "portfolio": 181.91,
+        "spy": 25.28,
+        "excess": 156.63
+      }
+    ],
+    "runtime_seconds": 7.9
+  },
+  "AMEX": {
+    "universe": "AMEX",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 100,
+    "invested_periods": 0,
+    "avg_stocks_when_invested": 0,
+    "portfolio": {
+      "total_return": 0.0,
+      "cagr": 0.0,
+      "max_drawdown": 0.0,
+      "annualized_volatility": 0.0,
+      "sharpe_ratio": 0
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": -7.64,
+    "win_rate_vs_spy": 31.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 0.0,
+        "spy": -10.5,
+        "excess": 10.5
+      },
+      {
+        "year": 2001,
+        "portfolio": 0.0,
+        "spy": -9.17,
+        "excess": 9.17
+      },
+      {
+        "year": 2002,
+        "portfolio": 0.0,
+        "spy": -19.92,
+        "excess": 19.92
+      },
+      {
+        "year": 2003,
+        "portfolio": 0.0,
+        "spy": 24.12,
+        "excess": -24.12
+      },
+      {
+        "year": 2004,
+        "portfolio": 0.0,
+        "spy": 10.24,
+        "excess": -10.24
+      },
+      {
+        "year": 2005,
+        "portfolio": 0.0,
+        "spy": 7.17,
+        "excess": -7.17
+      },
+      {
+        "year": 2006,
+        "portfolio": 0.0,
+        "spy": 13.65,
+        "excess": -13.65
+      },
+      {
+        "year": 2007,
+        "portfolio": 0.0,
+        "spy": 4.4,
+        "excess": -4.4
+      },
+      {
+        "year": 2008,
+        "portfolio": 0.0,
+        "spy": -34.31,
+        "excess": 34.31
+      },
+      {
+        "year": 2009,
+        "portfolio": 0.0,
+        "spy": 24.73,
+        "excess": -24.73
+      },
+      {
+        "year": 2010,
+        "portfolio": 0.0,
+        "spy": 14.31,
+        "excess": -14.31
+      },
+      {
+        "year": 2011,
+        "portfolio": 0.0,
+        "spy": 2.46,
+        "excess": -2.46
+      },
+      {
+        "year": 2012,
+        "portfolio": 0.0,
+        "spy": 17.09,
+        "excess": -17.09
+      },
+      {
+        "year": 2013,
+        "portfolio": 0.0,
+        "spy": 27.77,
+        "excess": -27.77
+      },
+      {
+        "year": 2014,
+        "portfolio": 0.0,
+        "spy": 14.5,
+        "excess": -14.5
+      },
+      {
+        "year": 2015,
+        "portfolio": 0.0,
+        "spy": -0.12,
+        "excess": 0.12
+      },
+      {
+        "year": 2016,
+        "portfolio": 0.0,
+        "spy": 14.45,
+        "excess": -14.45
+      },
+      {
+        "year": 2017,
+        "portfolio": 0.0,
+        "spy": 21.64,
+        "excess": -21.64
+      },
+      {
+        "year": 2018,
+        "portfolio": 0.0,
+        "spy": -5.15,
+        "excess": 5.15
+      },
+      {
+        "year": 2019,
+        "portfolio": 0.0,
+        "spy": 32.31,
+        "excess": -32.31
+      },
+      {
+        "year": 2020,
+        "portfolio": 0.0,
+        "spy": 15.64,
+        "excess": -15.64
+      },
+      {
+        "year": 2021,
+        "portfolio": 0.0,
+        "spy": 31.26,
+        "excess": -31.26
+      },
+      {
+        "year": 2022,
+        "portfolio": 0.0,
+        "spy": -18.99,
+        "excess": 18.99
+      },
+      {
+        "year": 2023,
+        "portfolio": 0.0,
+        "spy": 26.0,
+        "excess": -26.0
+      },
+      {
+        "year": 2024,
+        "portfolio": 0.0,
+        "spy": 25.28,
+        "excess": -25.28
+      }
+    ],
+    "runtime_seconds": 3.8
+  },
+  "JPX": {
+    "universe": "JPX",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 100,
+    "invested_periods": 0,
+    "avg_stocks_when_invested": 0,
+    "portfolio": {
+      "total_return": 0.0,
+      "cagr": 0.0,
+      "max_drawdown": 0.0,
+      "annualized_volatility": 0.0,
+      "sharpe_ratio": 0
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": -7.64,
+    "win_rate_vs_spy": 31.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 0.0,
+        "spy": -10.5,
+        "excess": 10.5
+      },
+      {
+        "year": 2001,
+        "portfolio": 0.0,
+        "spy": -9.17,
+        "excess": 9.17
+      },
+      {
+        "year": 2002,
+        "portfolio": 0.0,
+        "spy": -19.92,
+        "excess": 19.92
+      },
+      {
+        "year": 2003,
+        "portfolio": 0.0,
+        "spy": 24.12,
+        "excess": -24.12
+      },
+      {
+        "year": 2004,
+        "portfolio": 0.0,
+        "spy": 10.24,
+        "excess": -10.24
+      },
+      {
+        "year": 2005,
+        "portfolio": 0.0,
+        "spy": 7.17,
+        "excess": -7.17
+      },
+      {
+        "year": 2006,
+        "portfolio": 0.0,
+        "spy": 13.65,
+        "excess": -13.65
+      },
+      {
+        "year": 2007,
+        "portfolio": 0.0,
+        "spy": 4.4,
+        "excess": -4.4
+      },
+      {
+        "year": 2008,
+        "portfolio": 0.0,
+        "spy": -34.31,
+        "excess": 34.31
+      },
+      {
+        "year": 2009,
+        "portfolio": 0.0,
+        "spy": 24.73,
+        "excess": -24.73
+      },
+      {
+        "year": 2010,
+        "portfolio": 0.0,
+        "spy": 14.31,
+        "excess": -14.31
+      },
+      {
+        "year": 2011,
+        "portfolio": 0.0,
+        "spy": 2.46,
+        "excess": -2.46
+      },
+      {
+        "year": 2012,
+        "portfolio": 0.0,
+        "spy": 17.09,
+        "excess": -17.09
+      },
+      {
+        "year": 2013,
+        "portfolio": 0.0,
+        "spy": 27.77,
+        "excess": -27.77
+      },
+      {
+        "year": 2014,
+        "portfolio": 0.0,
+        "spy": 14.5,
+        "excess": -14.5
+      },
+      {
+        "year": 2015,
+        "portfolio": 0.0,
+        "spy": -0.12,
+        "excess": 0.12
+      },
+      {
+        "year": 2016,
+        "portfolio": 0.0,
+        "spy": 14.45,
+        "excess": -14.45
+      },
+      {
+        "year": 2017,
+        "portfolio": 0.0,
+        "spy": 21.64,
+        "excess": -21.64
+      },
+      {
+        "year": 2018,
+        "portfolio": 0.0,
+        "spy": -5.15,
+        "excess": 5.15
+      },
+      {
+        "year": 2019,
+        "portfolio": 0.0,
+        "spy": 32.31,
+        "excess": -32.31
+      },
+      {
+        "year": 2020,
+        "portfolio": 0.0,
+        "spy": 15.64,
+        "excess": -15.64
+      },
+      {
+        "year": 2021,
+        "portfolio": 0.0,
+        "spy": 31.26,
+        "excess": -31.26
+      },
+      {
+        "year": 2022,
+        "portfolio": 0.0,
+        "spy": -18.99,
+        "excess": 18.99
+      },
+      {
+        "year": 2023,
+        "portfolio": 0.0,
+        "spy": 26.0,
+        "excess": -26.0
+      },
+      {
+        "year": 2024,
+        "portfolio": 0.0,
+        "spy": 25.28,
+        "excess": -25.28
+      }
+    ],
+    "runtime_seconds": 3.3
+  },
+  "BSE": {
+    "universe": "BSE",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 11,
+    "invested_periods": 89,
+    "avg_stocks_when_invested": 24.5,
+    "portfolio": {
+      "total_return": 27476.22,
+      "cagr": 25.2,
+      "max_drawdown": -72.74,
+      "annualized_volatility": 38.22,
+      "sharpe_ratio": 0.607
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": 17.56,
+    "win_rate_vs_spy": 65.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 0.0,
+        "spy": -10.5,
+        "excess": 10.5
+      },
+      {
+        "year": 2001,
+        "portfolio": 0.0,
+        "spy": -9.17,
+        "excess": 9.17
+      },
+      {
+        "year": 2002,
+        "portfolio": 12.46,
+        "spy": -19.92,
+        "excess": 32.38
+      },
+      {
+        "year": 2003,
+        "portfolio": 127.88,
+        "spy": 24.12,
+        "excess": 103.76
+      },
+      {
+        "year": 2004,
+        "portfolio": 73.54,
+        "spy": 10.24,
+        "excess": 63.3
+      },
+      {
+        "year": 2005,
+        "portfolio": 60.04,
+        "spy": 7.17,
+        "excess": 52.87
+      },
+      {
+        "year": 2006,
+        "portfolio": 22.91,
+        "spy": 13.65,
+        "excess": 9.27
+      },
+      {
+        "year": 2007,
+        "portfolio": 113.29,
+        "spy": 4.4,
+        "excess": 108.88
+      },
+      {
+        "year": 2008,
+        "portfolio": -68.71,
+        "spy": -34.31,
+        "excess": -34.4
+      },
+      {
+        "year": 2009,
+        "portfolio": 152.53,
+        "spy": 24.73,
+        "excess": 127.8
+      },
+      {
+        "year": 2010,
+        "portfolio": 19.52,
+        "spy": 14.31,
+        "excess": 5.21
+      },
+      {
+        "year": 2011,
+        "portfolio": -39.37,
+        "spy": 2.46,
+        "excess": -41.83
+      },
+      {
+        "year": 2012,
+        "portfolio": 52.88,
+        "spy": 17.09,
+        "excess": 35.79
+      },
+      {
+        "year": 2013,
+        "portfolio": -13.94,
+        "spy": 27.77,
+        "excess": -41.72
+      },
+      {
+        "year": 2014,
+        "portfolio": 133.32,
+        "spy": 14.5,
+        "excess": 118.82
+      },
+      {
+        "year": 2015,
+        "portfolio": 39.75,
+        "spy": -0.12,
+        "excess": 39.87
+      },
+      {
+        "year": 2016,
+        "portfolio": 2.84,
+        "spy": 14.45,
+        "excess": -11.62
+      },
+      {
+        "year": 2017,
+        "portfolio": 91.46,
+        "spy": 21.64,
+        "excess": 69.82
+      },
+      {
+        "year": 2018,
+        "portfolio": -33.27,
+        "spy": -5.15,
+        "excess": -28.12
+      },
+      {
+        "year": 2019,
+        "portfolio": -21.22,
+        "spy": 32.31,
+        "excess": -53.53
+      },
+      {
+        "year": 2020,
+        "portfolio": 39.35,
+        "spy": 15.64,
+        "excess": 23.71
+      },
+      {
+        "year": 2021,
+        "portfolio": 111.85,
+        "spy": 31.26,
+        "excess": 80.58
+      },
+      {
+        "year": 2022,
+        "portfolio": -7.0,
+        "spy": -18.99,
+        "excess": 11.99
+      },
+      {
+        "year": 2023,
+        "portfolio": 59.02,
+        "spy": 26.0,
+        "excess": 33.02
+      },
+      {
+        "year": 2024,
+        "portfolio": 33.12,
+        "spy": 25.28,
+        "excess": 7.84
+      }
+    ],
+    "runtime_seconds": 10.0
+  },
+  "NYSE": {
+    "universe": "NYSE",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 0,
+    "invested_periods": 100,
+    "avg_stocks_when_invested": 24.1,
+    "portfolio": {
+      "total_return": 2024.55,
+      "cagr": 13.0,
+      "max_drawdown": -49.11,
+      "annualized_volatility": 22.28,
+      "sharpe_ratio": 0.494
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": 5.36,
+    "win_rate_vs_spy": 56.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 30.44,
+        "spy": -10.5,
+        "excess": 40.94
+      },
+      {
+        "year": 2001,
+        "portfolio": 9.93,
+        "spy": -9.17,
+        "excess": 19.1
+      },
+      {
+        "year": 2002,
+        "portfolio": 12.61,
+        "spy": -19.92,
+        "excess": 32.53
+      },
+      {
+        "year": 2003,
+        "portfolio": 55.06,
+        "spy": 24.12,
+        "excess": 30.94
+      },
+      {
+        "year": 2004,
+        "portfolio": 27.68,
+        "spy": 10.24,
+        "excess": 17.44
+      },
+      {
+        "year": 2005,
+        "portfolio": 31.72,
+        "spy": 7.17,
+        "excess": 24.55
+      },
+      {
+        "year": 2006,
+        "portfolio": 25.27,
+        "spy": 13.65,
+        "excess": 11.62
+      },
+      {
+        "year": 2007,
+        "portfolio": 10.71,
+        "spy": 4.4,
+        "excess": 6.31
+      },
+      {
+        "year": 2008,
+        "portfolio": -35.04,
+        "spy": -34.31,
+        "excess": -0.73
+      },
+      {
+        "year": 2009,
+        "portfolio": 38.39,
+        "spy": 24.73,
+        "excess": 13.66
+      },
+      {
+        "year": 2010,
+        "portfolio": 17.57,
+        "spy": 14.31,
+        "excess": 3.27
+      },
+      {
+        "year": 2011,
+        "portfolio": -13.02,
+        "spy": 2.46,
+        "excess": -15.48
+      },
+      {
+        "year": 2012,
+        "portfolio": 31.75,
+        "spy": 17.09,
+        "excess": 14.66
+      },
+      {
+        "year": 2013,
+        "portfolio": 24.32,
+        "spy": 27.77,
+        "excess": -3.45
+      },
+      {
+        "year": 2014,
+        "portfolio": 17.54,
+        "spy": 14.5,
+        "excess": 3.04
+      },
+      {
+        "year": 2015,
+        "portfolio": -11.19,
+        "spy": -0.12,
+        "excess": -11.07
+      },
+      {
+        "year": 2016,
+        "portfolio": 20.14,
+        "spy": 14.45,
+        "excess": 5.69
+      },
+      {
+        "year": 2017,
+        "portfolio": 29.09,
+        "spy": 21.64,
+        "excess": 7.45
+      },
+      {
+        "year": 2018,
+        "portfolio": -5.69,
+        "spy": -5.15,
+        "excess": -0.54
+      },
+      {
+        "year": 2019,
+        "portfolio": -3.19,
+        "spy": 32.31,
+        "excess": -35.5
+      },
+      {
+        "year": 2020,
+        "portfolio": -17.02,
+        "spy": 15.64,
+        "excess": -32.66
+      },
+      {
+        "year": 2021,
+        "portfolio": 28.86,
+        "spy": 31.26,
+        "excess": -2.41
+      },
+      {
+        "year": 2022,
+        "portfolio": -12.52,
+        "spy": -18.99,
+        "excess": 6.47
+      },
+      {
+        "year": 2023,
+        "portfolio": 34.25,
+        "spy": 26.0,
+        "excess": 8.25
+      },
+      {
+        "year": 2024,
+        "portfolio": 30.14,
+        "spy": 25.28,
+        "excess": 4.86
+      }
+    ],
+    "runtime_seconds": 11.2
+  },
+  "LSE": {
+    "universe": "LSE",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 100,
+    "invested_periods": 0,
+    "avg_stocks_when_invested": 0,
+    "portfolio": {
+      "total_return": 0.0,
+      "cagr": 0.0,
+      "max_drawdown": 0.0,
+      "annualized_volatility": 0.0,
+      "sharpe_ratio": 0
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": -7.64,
+    "win_rate_vs_spy": 31.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 0.0,
+        "spy": -10.5,
+        "excess": 10.5
+      },
+      {
+        "year": 2001,
+        "portfolio": 0.0,
+        "spy": -9.17,
+        "excess": 9.17
+      },
+      {
+        "year": 2002,
+        "portfolio": 0.0,
+        "spy": -19.92,
+        "excess": 19.92
+      },
+      {
+        "year": 2003,
+        "portfolio": 0.0,
+        "spy": 24.12,
+        "excess": -24.12
+      },
+      {
+        "year": 2004,
+        "portfolio": 0.0,
+        "spy": 10.24,
+        "excess": -10.24
+      },
+      {
+        "year": 2005,
+        "portfolio": 0.0,
+        "spy": 7.17,
+        "excess": -7.17
+      },
+      {
+        "year": 2006,
+        "portfolio": 0.0,
+        "spy": 13.65,
+        "excess": -13.65
+      },
+      {
+        "year": 2007,
+        "portfolio": 0.0,
+        "spy": 4.4,
+        "excess": -4.4
+      },
+      {
+        "year": 2008,
+        "portfolio": 0.0,
+        "spy": -34.31,
+        "excess": 34.31
+      },
+      {
+        "year": 2009,
+        "portfolio": 0.0,
+        "spy": 24.73,
+        "excess": -24.73
+      },
+      {
+        "year": 2010,
+        "portfolio": 0.0,
+        "spy": 14.31,
+        "excess": -14.31
+      },
+      {
+        "year": 2011,
+        "portfolio": 0.0,
+        "spy": 2.46,
+        "excess": -2.46
+      },
+      {
+        "year": 2012,
+        "portfolio": 0.0,
+        "spy": 17.09,
+        "excess": -17.09
+      },
+      {
+        "year": 2013,
+        "portfolio": 0.0,
+        "spy": 27.77,
+        "excess": -27.77
+      },
+      {
+        "year": 2014,
+        "portfolio": 0.0,
+        "spy": 14.5,
+        "excess": -14.5
+      },
+      {
+        "year": 2015,
+        "portfolio": 0.0,
+        "spy": -0.12,
+        "excess": 0.12
+      },
+      {
+        "year": 2016,
+        "portfolio": 0.0,
+        "spy": 14.45,
+        "excess": -14.45
+      },
+      {
+        "year": 2017,
+        "portfolio": 0.0,
+        "spy": 21.64,
+        "excess": -21.64
+      },
+      {
+        "year": 2018,
+        "portfolio": 0.0,
+        "spy": -5.15,
+        "excess": 5.15
+      },
+      {
+        "year": 2019,
+        "portfolio": 0.0,
+        "spy": 32.31,
+        "excess": -32.31
+      },
+      {
+        "year": 2020,
+        "portfolio": 0.0,
+        "spy": 15.64,
+        "excess": -15.64
+      },
+      {
+        "year": 2021,
+        "portfolio": 0.0,
+        "spy": 31.26,
+        "excess": -31.26
+      },
+      {
+        "year": 2022,
+        "portfolio": 0.0,
+        "spy": -18.99,
+        "excess": 18.99
+      },
+      {
+        "year": 2023,
+        "portfolio": 0.0,
+        "spy": 26.0,
+        "excess": -26.0
+      },
+      {
+        "year": 2024,
+        "portfolio": 0.0,
+        "spy": 25.28,
+        "excess": -25.28
+      }
+    ],
+    "runtime_seconds": 3.4
+  },
+  "NASDAQ": {
+    "universe": "NASDAQ",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 0,
+    "invested_periods": 100,
+    "avg_stocks_when_invested": 21.6,
+    "portfolio": {
+      "total_return": 1142.71,
+      "cagr": 10.61,
+      "max_drawdown": -47.06,
+      "annualized_volatility": 22.42,
+      "sharpe_ratio": 0.384
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": 2.96,
+    "win_rate_vs_spy": 48.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 24.78,
+        "spy": -10.5,
+        "excess": 35.28
+      },
+      {
+        "year": 2001,
+        "portfolio": 28.77,
+        "spy": -9.17,
+        "excess": 37.94
+      },
+      {
+        "year": 2002,
+        "portfolio": 1.87,
+        "spy": -19.92,
+        "excess": 21.79
+      },
+      {
+        "year": 2003,
+        "portfolio": 22.63,
+        "spy": 24.12,
+        "excess": -1.49
+      },
+      {
+        "year": 2004,
+        "portfolio": 14.16,
+        "spy": 10.24,
+        "excess": 3.92
+      },
+      {
+        "year": 2005,
+        "portfolio": 8.92,
+        "spy": 7.17,
+        "excess": 1.75
+      },
+      {
+        "year": 2006,
+        "portfolio": 25.67,
+        "spy": 13.65,
+        "excess": 12.02
+      },
+      {
+        "year": 2007,
+        "portfolio": -5.64,
+        "spy": 4.4,
+        "excess": -10.05
+      },
+      {
+        "year": 2008,
+        "portfolio": -32.0,
+        "spy": -34.31,
+        "excess": 2.31
+      },
+      {
+        "year": 2009,
+        "portfolio": 36.59,
+        "spy": 24.73,
+        "excess": 11.86
+      },
+      {
+        "year": 2010,
+        "portfolio": 20.52,
+        "spy": 14.31,
+        "excess": 6.22
+      },
+      {
+        "year": 2011,
+        "portfolio": 1.0,
+        "spy": 2.46,
+        "excess": -1.46
+      },
+      {
+        "year": 2012,
+        "portfolio": 16.88,
+        "spy": 17.09,
+        "excess": -0.21
+      },
+      {
+        "year": 2013,
+        "portfolio": 18.86,
+        "spy": 27.77,
+        "excess": -8.91
+      },
+      {
+        "year": 2014,
+        "portfolio": 7.77,
+        "spy": 14.5,
+        "excess": -6.72
+      },
+      {
+        "year": 2015,
+        "portfolio": -10.21,
+        "spy": -0.12,
+        "excess": -10.09
+      },
+      {
+        "year": 2016,
+        "portfolio": 14.91,
+        "spy": 14.45,
+        "excess": 0.45
+      },
+      {
+        "year": 2017,
+        "portfolio": 30.22,
+        "spy": 21.64,
+        "excess": 8.58
+      },
+      {
+        "year": 2018,
+        "portfolio": -16.94,
+        "spy": -5.15,
+        "excess": -11.79
+      },
+      {
+        "year": 2019,
+        "portfolio": 21.14,
+        "spy": 32.31,
+        "excess": -11.17
+      },
+      {
+        "year": 2020,
+        "portfolio": 16.88,
+        "spy": 15.64,
+        "excess": 1.24
+      },
+      {
+        "year": 2021,
+        "portfolio": 10.35,
+        "spy": 31.26,
+        "excess": -20.92
+      },
+      {
+        "year": 2022,
+        "portfolio": -17.96,
+        "spy": -18.99,
+        "excess": 1.03
+      },
+      {
+        "year": 2023,
+        "portfolio": 17.82,
+        "spy": 26.0,
+        "excess": -8.18
+      },
+      {
+        "year": 2024,
+        "portfolio": 47.19,
+        "spy": 25.28,
+        "excess": 21.91
+      }
+    ],
+    "runtime_seconds": 11.8
+  },
+  "US_MAJOR": {
+    "universe": "US_MAJOR",
+    "n_quarters": 100,
+    "years": 25.0,
+    "cash_periods": 0,
+    "invested_periods": 100,
+    "avg_stocks_when_invested": 23.7,
+    "portfolio": {
+      "total_return": 3186.32,
+      "cagr": 14.99,
+      "max_drawdown": -49.61,
+      "annualized_volatility": 22.19,
+      "sharpe_ratio": 0.585
+    },
+    "spy": {
+      "total_return": 530.71,
+      "cagr": 7.64,
+      "max_drawdown": -45.53,
+      "annualized_volatility": 17.06,
+      "sharpe_ratio": 0.331
+    },
+    "excess_cagr": 7.35,
+    "win_rate_vs_spy": 59.0,
+    "annual_returns": [
+      {
+        "year": 2000,
+        "portfolio": 28.67,
+        "spy": -10.5,
+        "excess": 39.17
+      },
+      {
+        "year": 2001,
+        "portfolio": 10.5,
+        "spy": -9.17,
+        "excess": 19.67
+      },
+      {
+        "year": 2002,
+        "portfolio": 8.81,
+        "spy": -19.92,
+        "excess": 28.73
+      },
+      {
+        "year": 2003,
+        "portfolio": 56.03,
+        "spy": 24.12,
+        "excess": 31.9
+      },
+      {
+        "year": 2004,
+        "portfolio": 26.22,
+        "spy": 10.24,
+        "excess": 15.98
+      },
+      {
+        "year": 2005,
+        "portfolio": 32.02,
+        "spy": 7.17,
+        "excess": 24.85
+      },
+      {
+        "year": 2006,
+        "portfolio": 28.59,
+        "spy": 13.65,
+        "excess": 14.95
+      },
+      {
+        "year": 2007,
+        "portfolio": 11.15,
+        "spy": 4.4,
+        "excess": 6.74
+      },
+      {
+        "year": 2008,
+        "portfolio": -36.83,
+        "spy": -34.31,
+        "excess": -2.52
+      },
+      {
+        "year": 2009,
+        "portfolio": 31.31,
+        "spy": 24.73,
+        "excess": 6.58
+      },
+      {
+        "year": 2010,
+        "portfolio": 23.66,
+        "spy": 14.31,
+        "excess": 9.36
+      },
+      {
+        "year": 2011,
+        "portfolio": -7.74,
+        "spy": 2.46,
+        "excess": -10.2
+      },
+      {
+        "year": 2012,
+        "portfolio": 28.12,
+        "spy": 17.09,
+        "excess": 11.03
+      },
+      {
+        "year": 2013,
+        "portfolio": 31.39,
+        "spy": 27.77,
+        "excess": 3.62
+      },
+      {
+        "year": 2014,
+        "portfolio": 16.62,
+        "spy": 14.5,
+        "excess": 2.13
+      },
+      {
+        "year": 2015,
+        "portfolio": -11.34,
+        "spy": -0.12,
+        "excess": -11.22
+      },
+      {
+        "year": 2016,
+        "portfolio": 23.61,
+        "spy": 14.45,
+        "excess": 9.16
+      },
+      {
+        "year": 2017,
+        "portfolio": 32.15,
+        "spy": 21.64,
+        "excess": 10.51
+      },
+      {
+        "year": 2018,
+        "portfolio": -10.41,
+        "spy": -5.15,
+        "excess": -5.26
+      },
+      {
+        "year": 2019,
+        "portfolio": 14.17,
+        "spy": 32.31,
+        "excess": -18.14
+      },
+      {
+        "year": 2020,
+        "portfolio": -9.92,
+        "spy": 15.64,
+        "excess": -25.55
+      },
+      {
+        "year": 2021,
+        "portfolio": 35.45,
+        "spy": 31.26,
+        "excess": 4.19
+      },
+      {
+        "year": 2022,
+        "portfolio": -11.19,
+        "spy": -18.99,
+        "excess": 7.8
+      },
+      {
+        "year": 2023,
+        "portfolio": 30.03,
+        "spy": 26.0,
+        "excess": 4.03
+      },
+      {
+        "year": 2024,
+        "portfolio": 47.41,
+        "spy": 25.28,
+        "excess": 22.12
+      }
+    ],
+    "runtime_seconds": 16.5
+  }
+}

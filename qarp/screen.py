@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Run the QARP quality-value screen on current data via TradingStudio API.
+"""QARP quality-value screen on current data.
 
-Finds stocks that pass all 7 filters:
+Finds stocks that pass all 7 filters using pre-computed TTM tables:
   1. Piotroski F-Score >= 7
   2. ROE > 15%
   3. Debt-to-Equity < 0.5
@@ -11,9 +11,6 @@ Finds stocks that pass all 7 filters:
   7. Market Cap > $1B
 
 Usage:
-    # Set your API key
-    export TS_API_KEY="your_key_here"
-
     # Screen US stocks (default)
     python3 qarp/screen.py
 
@@ -26,13 +23,16 @@ Usage:
     # Screen all exchanges (global)
     python3 qarp/screen.py --global
 
-Get your API key at: https://tradingstudio.finance/settings/api-keys
+See README.md for data source setup.
 """
 
 import argparse
 import os
 import sys
 
+# --- Data source (default: TradingStudio) ---
+# Screens use pre-computed TTM tables via a single SQL query.
+# See README.md for alternatives.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ts_client import TradingStudio
 
@@ -119,7 +119,7 @@ def format_value(column, value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run QARP screen via TradingStudio API")
+    parser = argparse.ArgumentParser(description="QARP quality-value stock screen")
     parser.add_argument("--exchange", type=str, help="Exchange(s), comma-separated (e.g., NYSE,NASDAQ,AMEX)")
     parser.add_argument("--preset", type=str, choices=EXCHANGE_PRESETS.keys(),
                         help="Use a preset exchange group")
@@ -174,7 +174,6 @@ def main():
         print(f"\nTotal: {len(results)} stocks")
         if exchanges:
             print(f"Exchange filter: {', '.join(exchanges)}")
-        print(f"\nData: TradingStudio (tradingstudio.finance)")
 
 
 if __name__ == "__main__":

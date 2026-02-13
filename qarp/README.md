@@ -23,6 +23,7 @@ All seven criteria must be met simultaneously:
 ## Usage
 
 ```bash
+# Configure your data source (see root README)
 export TS_API_KEY="your_key_here"
 
 # Screen current US stocks

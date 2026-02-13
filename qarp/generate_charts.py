@@ -252,6 +252,109 @@ def chart_comparison_drawdown(filename):
     plt.close()
 
 
+def chart_comparison_sortino(filename):
+    """Horizontal bar chart: Sortino ratio by exchange."""
+    exchanges_with_data = [
+        (k, v) for k, v in data.items()
+        if v["invested_periods"] > 0
+        and v["portfolio"].get("sortino_ratio") is not None
+    ]
+    if not exchanges_with_data:
+        print(f"  Skipping {filename}: no sortino_ratio data in exchange_comparison.json")
+        return
+
+    exchanges_with_data.sort(key=lambda x: x[1]["portfolio"]["sortino_ratio"], reverse=True)
+
+    names = [k for k, v in exchanges_with_data]
+    sortinos = [v["portfolio"]["sortino_ratio"] for k, v in exchanges_with_data]
+    colors = [COLORS.get(k, "#95a5a6") for k in names]
+
+    fig, ax = plt.subplots(figsize=(10, 7))
+    bars = ax.barh(range(len(names)), sortinos, color=colors, alpha=0.85, height=0.6)
+
+    # SPY reference line (if available)
+    spy_sortino = data.get("US_MAJOR", {}).get("spy", {}).get("sortino_ratio")
+    if spy_sortino is not None:
+        ax.axvline(x=spy_sortino, color="#e74c3c", linewidth=1.5, linestyle="--",
+                   label=f"S&P 500 ({spy_sortino:.3f})")
+
+    ax.set_yticks(range(len(names)))
+    ax.set_yticklabels(names, fontsize=11)
+    ax.invert_yaxis()
+    ax.set_xlabel("Sortino Ratio", fontsize=12, fontweight="bold")
+    ax.set_title("QARP Sortino Ratio by Exchange (2000-2025)", fontsize=14, fontweight="bold", pad=15)
+    ax.legend(fontsize=10)
+    ax.grid(True, alpha=0.3, axis="x", linestyle="--")
+    ax.set_axisbelow(True)
+
+    for i, (bar, val) in enumerate(zip(bars, sortinos)):
+        x_pos = max(val, 0) + 0.02
+        ax.text(x_pos, i, f"{val:.3f}", va="center", fontsize=10, fontweight="bold")
+
+    fig.text(0.5, -0.02,
+             "Data: TradingStudio | Same 7-factor QARP screen, semi-annual rebalance, equal weight",
+             ha="center", fontsize=8, color="#7f8c8d")
+
+    plt.tight_layout()
+    out = charts_dir / filename
+    plt.savefig(out, dpi=200, bbox_inches="tight", facecolor="white")
+    print(f"  Saved: {out}")
+    plt.close()
+
+
+def chart_comparison_capture(filename):
+    """Scatter plot: Up capture (x) vs Down capture (y) by exchange.
+
+    Ideal zone: upper-right for up capture, lower values for down capture.
+    Points in bottom-right quadrant are best (high upside, low downside).
+    """
+    exchanges_with_data = [
+        (k, v) for k, v in data.items()
+        if v["invested_periods"] > 0
+        and v.get("comparison", {}).get("up_capture") is not None
+        and v.get("comparison", {}).get("down_capture") is not None
+    ]
+    if not exchanges_with_data:
+        print(f"  Skipping {filename}: no up_capture/down_capture data in exchange_comparison.json")
+        return
+
+    fig, ax = plt.subplots(figsize=(10, 10))
+
+    for k, v in exchanges_with_data:
+        up = v["comparison"]["up_capture"]
+        down = v["comparison"]["down_capture"]
+        color = COLORS.get(k, "#95a5a6")
+        ax.scatter(up, down, color=color, s=120, zorder=5, edgecolors="white", linewidth=1)
+        ax.annotate(k, (up, down), textcoords="offset points", xytext=(8, 4),
+                    fontsize=10, fontweight="bold", color=color)
+
+    # Reference lines at 100%
+    ax.axvline(x=100, color="#bdc3c7", linewidth=1, linestyle="--", alpha=0.7)
+    ax.axhline(y=100, color="#bdc3c7", linewidth=1, linestyle="--", alpha=0.7)
+
+    # Ideal zone annotation
+    ax.annotate("Ideal zone\n(high up, low down)",
+                xy=(0.95, 0.05), xycoords="axes fraction",
+                fontsize=9, color="#27ae60", alpha=0.6, ha="right",
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="#e8f8f5", edgecolor="#27ae60", alpha=0.3))
+
+    ax.set_xlabel("Up Capture (%)", fontsize=12, fontweight="bold")
+    ax.set_ylabel("Down Capture (%)", fontsize=12, fontweight="bold")
+    ax.set_title("QARP Up/Down Capture by Exchange (2000-2025)", fontsize=14, fontweight="bold", pad=15)
+    ax.grid(True, alpha=0.3, linestyle="--")
+    ax.set_axisbelow(True)
+
+    fig.text(0.5, -0.02,
+             "Data: TradingStudio | Same 7-factor QARP screen, semi-annual rebalance, equal weight",
+             ha="center", fontsize=8, color="#7f8c8d")
+
+    plt.tight_layout()
+    out = charts_dir / filename
+    plt.savefig(out, dpi=200, bbox_inches="tight", facecolor="white")
+    print(f"  Saved: {out}")
+    plt.close()
+
+
 # ---- Generate all charts ----
 
 print("Generating charts for blog.md (US)...")
@@ -317,5 +420,7 @@ chart_annual_bars(
 print("Generating charts for blog_comparison.md...")
 chart_comparison_cagr("comparison_cagr.png")
 chart_comparison_drawdown("comparison_drawdown.png")
+chart_comparison_sortino("comparison_sortino.png")
+chart_comparison_capture("comparison_capture.png")
 
-print(f"\nDone. {14} charts generated in {charts_dir}/")
+print(f"\nDone. Charts generated in {charts_dir}/")

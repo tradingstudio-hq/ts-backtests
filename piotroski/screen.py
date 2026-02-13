@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Run a Piotroski F-Score screen on current data via TradingStudio API.
+"""Piotroski F-Score screen on current data using pre-computed TTM tables.
 
 Two screen modes:
   1. Simple: High F-Score stocks (score >= 8), any sector
   2. Value: High F-Score + low P/B + reasonable P/E (Piotroski's original value focus)
 
 Usage:
-    export TS_API_KEY="your_key_here"
-
     # Simple screen: US stocks with F-Score >= 8
     python3 piotroski/screen.py
 
@@ -23,13 +21,16 @@ Usage:
     # Lower the score threshold
     python3 piotroski/screen.py --min-score 7
 
-Get your API key at: https://tradingstudio.finance/settings/api-keys
+See README.md for data source setup.
 """
 
 import argparse
 import os
 import sys
 
+# --- Data source (default: TradingStudio) ---
+# Screens use pre-computed TTM tables via a single SQL query.
+# See README.md for alternatives.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ts_client import TradingStudio
 
@@ -136,7 +137,7 @@ def format_value(column, value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Piotroski F-Score screen via TradingStudio API")
+    parser = argparse.ArgumentParser(description="Piotroski F-Score stock screen")
     parser.add_argument("--value", action="store_true",
                         help="Value screen: add P/B < 1.5, P/E < 20, exclude financials")
     parser.add_argument("--min-score", type=int, default=8,
@@ -220,7 +221,6 @@ def main():
         print(f"\nTotal: {len(results)} stocks")
         if exchanges:
             print(f"Exchange filter: {', '.join(exchanges)}")
-        print(f"\nData: TradingStudio (tradingstudio.finance)")
 
 
 if __name__ == "__main__":

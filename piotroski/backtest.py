@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-Piotroski F-Score Backtest via TradingStudio API
+Piotroski F-Score Backtest
 
 Annual rebalancing (April), equal weight, three portfolio tracks.
-Fetches all data through the TradingStudio SQL API, caches in local DuckDB,
-runs backtest locally. Any user with an API key can reproduce these results.
+Fetches data via configurable provider, caches in local DuckDB, runs locally.
 
 Signal: Piotroski F-Score computed from raw financial statements.
 Universe: Bottom 20% by P/B, market cap > $100M.
@@ -12,8 +11,6 @@ Portfolios: Score 8-9 (long), Score 0-2 (avoid), All Value (baseline).
 Benchmark: S&P 500 (SPY).
 
 Usage:
-    export TS_API_KEY="your_key_here"
-
     # Backtest US stocks (default)
     python3 piotroski/backtest.py
 
@@ -26,58 +23,44 @@ Usage:
     # Backtest all exchanges
     python3 piotroski/backtest.py --global
 
-Get your API key at: https://tradingstudio.finance/settings/api-keys
+See README.md for data source setup.
 """
 
 import argparse
 import duckdb
 import json
-import math
 import os
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ts_client import TradingStudio
+from data_utils import query_parquet, generate_rebalance_dates
+from metrics import compute_metrics as _compute_metrics
+from costs import tiered_cost, apply_costs
+from cli_utils import add_common_args, resolve_exchanges, print_header
 
 # --- Config ---
 MKTCAP_MIN = 100_000_000  # $100M
 PB_QUINTILE = 0.20  # Bottom 20% by P/B
-RISK_FREE_RATE = 0.02
-
-# Transaction costs by market cap tier
-COST_LARGE = 0.001   # >$10B: 0.1%
-COST_MID = 0.003     # $2-10B: 0.3%
-COST_SMALL = 0.005   # $100M-2B: 0.5%
-
-EXCHANGE_PRESETS = {
-    "us": {"name": "US_MAJOR", "exchanges": ["NYSE", "NASDAQ", "AMEX"]},
-    "india": {"name": "India", "exchanges": ["BSE", "NSE"]},
-    "germany": {"name": "XETRA", "exchanges": ["XETRA"]},
-    "china": {"name": "China", "exchanges": ["SHZ", "SHH"]},
-    "hongkong": {"name": "HKSE", "exchanges": ["HKSE"]},
-}
+DEFAULT_FREQUENCY = "annual"
 
 
-def generate_rebalance_dates():
-    """Annual rebalance on April 1 (after annual reports filed)."""
-    return [date(year, 4, 1) for year in range(1985, 2026)]
+def fetch_data_via_api(ts, exchanges, rebalance_dates, verbose=False):
+    """Fetch all historical financial data and load into DuckDB.
 
+    Populates DuckDB tables:
+        universe(symbol VARCHAR)
+        income_cache(symbol, netIncome, grossProfit, revenue, filing_epoch, period)
+        balance_cache(symbol, totalAssets, totalCurrentAssets, totalCurrentLiabilities,
+                      longTermDebt, totalStockholdersEquity, filing_epoch, period)
+        cashflow_cache(symbol, operatingCashFlow, filing_epoch, period)
+        metrics_cache(symbol, marketCap, filing_epoch, period)
+        ratios_cache(symbol, priceToBookRatio, filing_epoch, period)
+        prices_cache(symbol, trade_epoch, adjClose)
 
-def fetch_data_via_api(ts, exchanges, verbose=False):
-    """Fetch all historical financial data via TradingStudio API.
-
-    Makes 7 SQL queries to pull:
-    - Company profiles (for exchange filtering)
-    - Income statements
-    - Balance sheets
-    - Cash flow statements
-    - Key metrics (market cap)
-    - Financial ratios (P/B)
-    - EOD prices
-
-    Returns a local DuckDB connection with all data cached in tables.
+    Returns a DuckDB connection or None.
     """
     if exchanges:
         ex_filter = ", ".join(f"'{e}'" for e in exchanges)
@@ -88,25 +71,18 @@ def fetch_data_via_api(ts, exchanges, verbose=False):
     con = duckdb.connect(":memory:")
     con.execute("SET memory_limit='4GB'")
 
-    # 1. Get universe symbols from profile
+    # 1. Universe
     print("  Fetching exchange membership...")
-    profile_sql = f"""
-        SELECT DISTINCT symbol, exchange
-        FROM profile
-        {exchange_where_direct}
-    """
+    profile_sql = f"SELECT DISTINCT symbol, exchange FROM profile {exchange_where_direct}"
     profiles = ts.query(profile_sql, verbose=verbose)
     if not profiles:
         print("  No symbols found for these exchanges.")
         return None
+    print(f"  Universe: {len(profiles)} symbols")
 
-    symbols = [r["symbol"] for r in profiles]
-    sym_values = ",".join(f"('{s}')" for s in symbols)
-    print(f"  Universe: {len(symbols)} symbols")
-
+    sym_values = ",".join(f"('{r['symbol']}')" for r in profiles)
     con.execute(f"CREATE TABLE universe(symbol VARCHAR); INSERT INTO universe VALUES {sym_values}")
 
-    # Build symbol filter for SQL queries
     if exchanges:
         sym_filter_sql = f"""
             symbol IN (
@@ -117,143 +93,70 @@ def fetch_data_via_api(ts, exchanges, verbose=False):
     else:
         sym_filter_sql = "1=1"
 
-    # 2. Income statements
-    print("  Fetching income statements...")
-    inc_sql = f"""
-        SELECT symbol, netIncome, grossProfit, revenue,
-            CAST(date AS VARCHAR) as filing_date, period
-        FROM income_statement
-        WHERE period = 'FY'
-            AND {sym_filter_sql}
-    """
-    inc_data = ts.query(inc_sql, verbose=verbose)
-    print(f"    -> {len(inc_data)} rows")
-    _load_into_duckdb(con, "income_cache", inc_data,
-                      {"symbol": "VARCHAR", "netIncome": "DOUBLE", "grossProfit": "DOUBLE",
-                       "revenue": "DOUBLE", "filing_date": "DATE", "period": "VARCHAR"})
+    # 2-6: Financial data (all via parquet)
+    queries = [
+        ("income_cache", f"""
+            SELECT symbol, netIncome, grossProfit, revenue, dateEpoch as filing_epoch, period
+            FROM income_statement
+            WHERE period = 'FY' AND {sym_filter_sql}
+        """, "income statements"),
+        ("balance_cache", f"""
+            SELECT symbol, totalAssets, totalCurrentAssets, totalCurrentLiabilities,
+                longTermDebt, totalStockholdersEquity, dateEpoch as filing_epoch, period
+            FROM balance_sheet
+            WHERE period = 'FY' AND {sym_filter_sql}
+        """, "balance sheets"),
+        ("cashflow_cache", f"""
+            SELECT symbol, operatingCashFlow, dateEpoch as filing_epoch, period
+            FROM cash_flow_statement
+            WHERE period = 'FY' AND {sym_filter_sql}
+        """, "cash flow statements"),
+        ("metrics_cache", f"""
+            SELECT symbol, marketCap, dateEpoch as filing_epoch, period
+            FROM key_metrics
+            WHERE period = 'FY' AND marketCap IS NOT NULL AND {sym_filter_sql}
+        """, "key metrics"),
+        ("ratios_cache", f"""
+            SELECT symbol, priceToBookRatio, dateEpoch as filing_epoch, period
+            FROM financial_ratios
+            WHERE period = 'FY' AND priceToBookRatio IS NOT NULL AND {sym_filter_sql}
+        """, "financial ratios (P/B)"),
+    ]
 
-    # 3. Balance sheets
-    print("  Fetching balance sheets...")
-    bal_sql = f"""
-        SELECT symbol, totalAssets, totalCurrentAssets, totalCurrentLiabilities,
-            longTermDebt, totalStockholdersEquity,
-            CAST(date AS VARCHAR) as filing_date, period
-        FROM balance_sheet
-        WHERE period = 'FY'
-            AND {sym_filter_sql}
-    """
-    bal_data = ts.query(bal_sql, verbose=verbose)
-    print(f"    -> {len(bal_data)} rows")
-    _load_into_duckdb(con, "balance_cache", bal_data,
-                      {"symbol": "VARCHAR", "totalAssets": "DOUBLE", "totalCurrentAssets": "DOUBLE",
-                       "totalCurrentLiabilities": "DOUBLE", "longTermDebt": "DOUBLE",
-                       "totalStockholdersEquity": "DOUBLE", "filing_date": "DATE", "period": "VARCHAR"})
+    for table_name, sql, label in queries:
+        print(f"  Fetching {label}...")
+        count = query_parquet(ts, sql, con, table_name, verbose=verbose)
+        print(f"    -> {count} rows")
 
-    # 4. Cash flow statements
-    print("  Fetching cash flow statements...")
-    cf_sql = f"""
-        SELECT symbol, operatingCashFlow,
-            CAST(date AS VARCHAR) as filing_date, period
-        FROM cash_flow_statement
-        WHERE period = 'FY'
-            AND {sym_filter_sql}
-    """
-    cf_data = ts.query(cf_sql, verbose=verbose)
-    print(f"    -> {len(cf_data)} rows")
-    _load_into_duckdb(con, "cashflow_cache", cf_data,
-                      {"symbol": "VARCHAR", "operatingCashFlow": "DOUBLE",
-                       "filing_date": "DATE", "period": "VARCHAR"})
-
-    # 5. Key metrics (market cap)
-    print("  Fetching key metrics...")
-    km_sql = f"""
-        SELECT symbol, marketCap,
-            CAST(date AS VARCHAR) as filing_date, period
-        FROM key_metrics
-        WHERE period = 'FY' AND marketCap IS NOT NULL
-            AND {sym_filter_sql}
-    """
-    km_data = ts.query(km_sql, verbose=verbose)
-    print(f"    -> {len(km_data)} rows")
-    _load_into_duckdb(con, "metrics_cache", km_data,
-                      {"symbol": "VARCHAR", "marketCap": "DOUBLE",
-                       "filing_date": "DATE", "period": "VARCHAR"})
-
-    # 6. Financial ratios (P/B)
-    print("  Fetching financial ratios (P/B)...")
-    fr_sql = f"""
-        SELECT symbol, priceToBookRatio,
-            CAST(date AS VARCHAR) as filing_date, period
-        FROM financial_ratios
-        WHERE period = 'FY' AND priceToBookRatio IS NOT NULL
-            AND {sym_filter_sql}
-    """
-    fr_data = ts.query(fr_sql, verbose=verbose)
-    print(f"    -> {len(fr_data)} rows")
-    _load_into_duckdb(con, "ratios_cache", fr_data,
-                      {"symbol": "VARCHAR", "priceToBookRatio": "DOUBLE",
-                       "filing_date": "DATE", "period": "VARCHAR"})
-
-    # 7. Prices (only for symbols with financial data + SPY)
+    # 7. Prices (only at rebalance dates)
     print("  Fetching prices...")
-    syms_with_data = con.execute("""
-        SELECT DISTINCT symbol FROM income_cache
-        INTERSECT
-        SELECT DISTINCT symbol FROM balance_cache
-    """).fetchall()
-    price_symbols = [r[0] for r in syms_with_data] + ["SPY"]
-    print(f"    {len(price_symbols)} symbols have financial data")
+    date_conditions = []
+    for d in rebalance_dates:
+        end = d + timedelta(days=10)
+        date_conditions.append(f"(date >= '{d.isoformat()}' AND date <= '{end.isoformat()}')")
+    date_filter = " OR ".join(date_conditions)
 
-    all_prices = []
-    batch_size = 200
-    for i in range(0, len(price_symbols), batch_size):
-        batch = price_symbols[i:i + batch_size]
-        sym_list = ", ".join(f"'{s}'" for s in batch)
-        price_sql = f"""
-            SELECT symbol, CAST(date AS VARCHAR) as trade_date, adjClose
-            FROM historical_price_full
-            WHERE symbol IN ({sym_list})
-        """
-        batch_prices = ts.query(price_sql, verbose=verbose)
-        all_prices.extend(batch_prices)
-        if verbose:
-            print(f"    Batch {i // batch_size + 1}: {len(batch_prices)} price rows")
-
-    print(f"    -> {len(all_prices)} total price rows")
-    _load_into_duckdb(con, "prices_cache", all_prices,
-                      {"symbol": "VARCHAR", "trade_date": "DATE", "adjClose": "DOUBLE"})
-    con.execute("CREATE INDEX idx_prices_sym_date ON prices_cache(symbol, trade_date)")
+    price_sql = f"""
+        SELECT symbol, dateEpoch as trade_epoch, adjClose
+        FROM stock_eod
+        WHERE ({date_filter})
+          AND (
+            symbol = 'SPY'
+            OR symbol IN (
+                SELECT DISTINCT symbol FROM income_statement WHERE period = 'FY'
+                    {f"AND {sym_filter_sql}" if sym_filter_sql != "1=1" else ""}
+                INTERSECT
+                SELECT DISTINCT symbol FROM balance_sheet WHERE period = 'FY'
+                    {f"AND {sym_filter_sql}" if sym_filter_sql != "1=1" else ""}
+            )
+          )
+    """
+    count = query_parquet(ts, price_sql, con, "prices_cache",
+                          verbose=verbose, limit=5000000, timeout=600)
+    con.execute("CREATE INDEX idx_prices_sym_epoch ON prices_cache(symbol, trade_epoch)")
+    print(f"    -> {count} price rows (at {len(rebalance_dates)} rebalance dates)")
 
     return con
-
-
-def _load_into_duckdb(con, table_name, rows, schema):
-    """Load a list of dicts into a DuckDB table."""
-    if not rows:
-        cols = ", ".join(f"{k} {v}" for k, v in schema.items())
-        con.execute(f"CREATE TABLE {table_name}({cols})")
-        return
-
-    cols = list(schema.keys())
-    col_defs = ", ".join(f"{k} {v}" for k, v in schema.items())
-    con.execute(f"CREATE TABLE {table_name}({col_defs})")
-
-    batch_size = 10000
-    for i in range(0, len(rows), batch_size):
-        batch = rows[i:i + batch_size]
-        values = []
-        for row in batch:
-            vals = []
-            for c in cols:
-                v = row.get(c)
-                if v is None:
-                    vals.append("NULL")
-                elif schema[c] in ("VARCHAR", "DATE"):
-                    vals.append(f"'{str(v).replace(chr(39), chr(39)+chr(39))}'")
-                else:
-                    vals.append(str(v))
-            values.append(f"({','.join(vals)})")
-        con.execute(f"INSERT INTO {table_name} VALUES {','.join(values)}")
 
 
 def screen_and_score(con, target_date):
@@ -261,49 +164,48 @@ def screen_and_score(con, target_date):
 
     Returns dict: {symbol: (score, market_cap)}
     """
-    cutoff = target_date - timedelta(days=45)
-    prev_year_cutoff = cutoff - timedelta(days=400)
+    cutoff_epoch = int(datetime.combine(target_date - timedelta(days=45), datetime.min.time()).timestamp())
+    prev_year_epoch = int(datetime.combine(target_date - timedelta(days=445), datetime.min.time()).timestamp())
 
     rows = con.execute("""
         WITH
         inc_curr AS (
-            SELECT symbol, netIncome, grossProfit, revenue, filing_date,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_date DESC) AS rn
-            FROM income_cache WHERE filing_date <= ? AND filing_date > ?
+            SELECT symbol, netIncome, grossProfit, revenue, filing_epoch,
+                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_epoch DESC) AS rn
+            FROM income_cache WHERE filing_epoch <= ? AND filing_epoch > ?
         ),
         inc_prev AS (
-            SELECT symbol, netIncome, grossProfit, revenue, filing_date,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_date DESC) AS rn
-            FROM income_cache WHERE filing_date <= ?
+            SELECT symbol, netIncome, grossProfit, revenue, filing_epoch,
+                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_epoch DESC) AS rn
+            FROM income_cache WHERE filing_epoch <= ?
         ),
         bal_curr AS (
             SELECT symbol, totalAssets, totalCurrentAssets, totalCurrentLiabilities,
-                longTermDebt, totalStockholdersEquity, filing_date,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_date DESC) AS rn
-            FROM balance_cache WHERE filing_date <= ? AND filing_date > ?
+                longTermDebt, totalStockholdersEquity, filing_epoch,
+                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_epoch DESC) AS rn
+            FROM balance_cache WHERE filing_epoch <= ? AND filing_epoch > ?
         ),
         bal_prev AS (
             SELECT symbol, totalAssets, longTermDebt, totalCurrentAssets, totalCurrentLiabilities,
-                totalStockholdersEquity, filing_date,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_date DESC) AS rn
-            FROM balance_cache WHERE filing_date <= ?
+                totalStockholdersEquity, filing_epoch,
+                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_epoch DESC) AS rn
+            FROM balance_cache WHERE filing_epoch <= ?
         ),
         cf_curr AS (
-            SELECT symbol, operatingCashFlow, filing_date,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_date DESC) AS rn
-            FROM cashflow_cache WHERE filing_date <= ? AND filing_date > ?
+            SELECT symbol, operatingCashFlow, filing_epoch,
+                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_epoch DESC) AS rn
+            FROM cashflow_cache WHERE filing_epoch <= ? AND filing_epoch > ?
         ),
         met AS (
-            SELECT symbol, marketCap, filing_date,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_date DESC) AS rn
-            FROM metrics_cache WHERE filing_date <= ?
+            SELECT symbol, marketCap, filing_epoch,
+                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_epoch DESC) AS rn
+            FROM metrics_cache WHERE filing_epoch <= ?
         ),
         rat AS (
-            SELECT symbol, priceToBookRatio, filing_date,
-                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_date DESC) AS rn
-            FROM ratios_cache WHERE filing_date <= ?
+            SELECT symbol, priceToBookRatio, filing_epoch,
+                ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY filing_epoch DESC) AS rn
+            FROM ratios_cache WHERE filing_epoch <= ?
         ),
-        -- Value universe: bottom P/B quintile, market cap > $100M
         pb_universe AS (
             SELECT rat.symbol, rat.priceToBookRatio, met.marketCap,
                 PERCENT_RANK() OVER (ORDER BY rat.priceToBookRatio ASC) AS pb_pctile
@@ -318,23 +220,19 @@ def screen_and_score(con, target_date):
             FROM pb_universe
             WHERE pb_pctile <= ?
         ),
-        -- Compute Piotroski F-Score (9 signals)
         scored AS (
             SELECT ic.symbol,
-                -- Profitability (4)
                 CASE WHEN ic.netIncome > 0 THEN 1 ELSE 0 END AS f1_ni,
                 CASE WHEN cf.operatingCashFlow > 0 THEN 1 ELSE 0 END AS f2_ocf,
                 CASE WHEN bc.totalAssets > 0 AND bp.totalAssets > 0
                      AND (ic.netIncome / bc.totalAssets) > (ip.netIncome / bp.totalAssets) THEN 1 ELSE 0 END AS f3_roa,
                 CASE WHEN cf.operatingCashFlow > ic.netIncome THEN 1 ELSE 0 END AS f4_accrual,
-                -- Leverage/Liquidity (3)
                 CASE WHEN bc.totalAssets > 0 AND bp.totalAssets > 0
                      AND (COALESCE(bc.longTermDebt,0) / bc.totalAssets) < (COALESCE(bp.longTermDebt,0) / bp.totalAssets) THEN 1 ELSE 0 END AS f5_leverage,
                 CASE WHEN bc.totalCurrentAssets > 0 AND bc.totalCurrentLiabilities > 0
                      AND bp.totalCurrentAssets > 0 AND bp.totalCurrentLiabilities > 0
                      AND (bc.totalCurrentAssets / bc.totalCurrentLiabilities) > (bp.totalCurrentAssets / bp.totalCurrentLiabilities) THEN 1 ELSE 0 END AS f6_liquidity,
                 CASE WHEN bc.totalStockholdersEquity >= bp.totalStockholdersEquity THEN 1 ELSE 0 END AS f7_no_dilution,
-                -- Efficiency (2)
                 CASE WHEN ic.revenue > 0 AND ip.revenue > 0 AND bc.totalAssets > 0 AND bp.totalAssets > 0
                      AND (ic.revenue / bc.totalAssets) > (ip.revenue / bp.totalAssets) THEN 1 ELSE 0 END AS f8_turnover,
                 CASE WHEN ic.grossProfit > 0 AND ip.grossProfit > 0 AND ic.revenue > 0 AND ip.revenue > 0
@@ -353,15 +251,15 @@ def screen_and_score(con, target_date):
             marketCap
         FROM scored
     """, [
-        cutoff, prev_year_cutoff,       # inc_curr
-        prev_year_cutoff,               # inc_prev
-        cutoff, prev_year_cutoff,       # bal_curr
-        prev_year_cutoff,               # bal_prev
-        cutoff, prev_year_cutoff,       # cf_curr
-        cutoff,                         # met
-        cutoff,                         # rat
-        MKTCAP_MIN,                     # market cap filter
-        PB_QUINTILE,                    # P/B quintile
+        cutoff_epoch, prev_year_epoch,
+        prev_year_epoch,
+        cutoff_epoch, prev_year_epoch,
+        prev_year_epoch,
+        cutoff_epoch, prev_year_epoch,
+        cutoff_epoch,
+        cutoff_epoch,
+        MKTCAP_MIN,
+        PB_QUINTILE,
     ]).fetchall()
 
     return {r[0]: (r[1], r[2]) for r in rows}
@@ -369,33 +267,24 @@ def screen_and_score(con, target_date):
 
 def get_price(con, symbol, target_date):
     """Get adjusted close price on or just after target_date."""
-    end = target_date + timedelta(days=10)
+    target_epoch = int(datetime.combine(target_date, datetime.min.time()).timestamp())
+    end_epoch = int(datetime.combine(target_date + timedelta(days=10), datetime.min.time()).timestamp())
     row = con.execute("""
         SELECT adjClose FROM prices_cache
-        WHERE symbol = ? AND trade_date >= ? AND trade_date <= ?
-        ORDER BY trade_date ASC LIMIT 1
-    """, [symbol, target_date.isoformat(), end.isoformat()]).fetchone()
+        WHERE symbol = ? AND trade_epoch >= ? AND trade_epoch <= ?
+        ORDER BY trade_epoch ASC LIMIT 1
+    """, [symbol, target_epoch, end_epoch]).fetchone()
     return row[0] if row else None
 
 
-def transaction_cost(market_cap):
-    """Size-tiered transaction cost."""
-    if market_cap and market_cap > 10_000_000_000:
-        return COST_LARGE
-    elif market_cap and market_cap > 2_000_000_000:
-        return COST_MID
-    return COST_SMALL
-
-
-def run_backtest(con, verbose=False):
+def run_backtest(con, rebalance_dates, use_costs=True, verbose=False):
     """Run the full Piotroski backtest with three portfolio tracks."""
-    print("Phase 2: Running annual backtest (1985-2025)...")
-    dates = generate_rebalance_dates()
+    print(f"Phase 2: Running annual backtest ({rebalance_dates[0].year}-{rebalance_dates[-1].year})...")
     periods = []
 
-    for i in range(len(dates) - 1):
-        entry_date = dates[i]
-        exit_date = dates[i + 1]
+    for i in range(len(rebalance_dates) - 1):
+        entry_date = rebalance_dates[i]
+        exit_date = rebalance_dates[i + 1]
 
         scored = screen_and_score(con, entry_date)
         if not scored:
@@ -403,11 +292,9 @@ def run_backtest(con, verbose=False):
                 print(f"  {entry_date.year}: No scored stocks found, skipping")
             continue
 
-        # Split into portfolio groups
         high = {s: v for s, v in scored.items() if v[0] >= 8}
         low = {s: v for s, v in scored.items() if v[0] <= 2}
 
-        # Compute equal-weight returns for each group
         track_returns = {}
         for name, portfolio in [("high", high), ("low", low), ("all", scored)]:
             returns = []
@@ -416,12 +303,14 @@ def run_backtest(con, verbose=False):
                 xp = get_price(con, sym, exit_date)
                 if ep and xp and ep > 0:
                     raw_ret = (xp - ep) / ep
-                    cost = transaction_cost(mcap)
-                    net_ret = raw_ret - (2 * cost)  # Buy + sell
+                    if use_costs:
+                        cost = tiered_cost(mcap)
+                        net_ret = apply_costs(raw_ret, cost)
+                    else:
+                        net_ret = raw_ret
                     returns.append(net_ret)
             track_returns[name] = sum(returns) / len(returns) if returns else 0.0
 
-        # SPY benchmark
         spy_ep = get_price(con, "SPY", entry_date)
         spy_xp = get_price(con, "SPY", exit_date)
         spy_ret = (spy_xp - spy_ep) / spy_ep if spy_ep and spy_xp and spy_ep > 0 else None
@@ -452,48 +341,64 @@ def run_backtest(con, verbose=False):
     return periods
 
 
-def compute_metrics(periods, universe_name):
-    """Compute summary statistics for all three portfolio tracks."""
+def compute_track_metrics(periods, track_key, risk_free_rate, periods_per_year):
+    """Compute metrics for one portfolio track using shared metrics module."""
+    valid = [p for p in periods if p["spy_return"] is not None]
+    if not valid:
+        return None
+
+    track_returns = [p[track_key] for p in valid]
+    spy_returns = [p["spy_return"] for p in valid]
+
+    return _compute_metrics(track_returns, spy_returns, periods_per_year,
+                            risk_free_rate=risk_free_rate)
+
+
+def build_output(periods, universe_name, risk_free_rate, periods_per_year):
+    """Build Piotroski output with all three tracks + strategy-specific analysis."""
     valid = [p for p in periods if p["spy_return"] is not None]
     n = len(valid)
     if n == 0:
         return {"universe": universe_name, "error": "No valid periods"}
 
+    # Compute metrics for each track using shared metrics module
+    spy_returns = [p["spy_return"] for p in valid]
     results = {}
-    for track in ["high", "low", "all", "spy"]:
-        key = f"{track}_return" if track != "spy" else "spy_return"
+    for track, key in [("high", "high_return"), ("low", "low_return"),
+                       ("all", "all_return"), ("spy", "spy_return")]:
         rets = [p[key] for p in valid]
+        m = _compute_metrics(rets, spy_returns, periods_per_year,
+                             risk_free_rate=risk_free_rate)
+        pm = m["portfolio"]
 
-        cumulative = 1.0
-        peak = 1.0
-        max_dd = 0.0
-        neg_years = 0
-        for r in rets:
-            cumulative *= (1 + r)
-            if cumulative > peak:
-                peak = cumulative
-            dd = (cumulative - peak) / peak
-            if dd < max_dd:
-                max_dd = dd
-            if r < 0:
-                neg_years += 1
-
-        cagr = (cumulative ** (1.0 / n)) - 1 if n > 0 else 0
-
-        mean_r = sum(rets) / n
-        var_r = sum((r - mean_r) ** 2 for r in rets) / (n - 1) if n > 1 else 0
-        vol = math.sqrt(var_r)
-
-        sharpe = (cagr - RISK_FREE_RATE) / vol if vol > 0 else 0
+        def rnd(v, d=3):
+            return round(v, d) if v is not None else None
 
         results[track] = {
-            "cagr": round(cagr * 100, 2),
-            "total_return": round((cumulative - 1) * 100, 2),
-            "volatility": round(vol * 100, 2),
-            "sharpe": round(sharpe, 3),
-            "max_drawdown": round(max_dd * 100, 1),
-            "pct_negative_years": round(neg_years / n * 100, 0),
+            "cagr": round(pm["cagr"] * 100, 2),
+            "total_return": round(pm["total_return"] * 100, 2),
+            "volatility": round(pm["annualized_volatility"] * 100, 2),
+            "sharpe": rnd(pm["sharpe_ratio"]),
+            "sortino": rnd(pm["sortino_ratio"]),
+            "calmar": rnd(pm["calmar_ratio"]),
+            "max_drawdown": round(pm["max_drawdown"] * 100, 1),
+            "var_95": round(pm["var_95"] * 100, 1) if pm["var_95"] is not None else None,
+            "pct_negative_years": round(pm["pct_negative_periods"] * 100, 0),
+            "max_consecutive_losses": pm["max_consecutive_losses"],
         }
+
+        # Add comparison metrics for high-score track
+        if track == "high":
+            c = m["comparison"]
+            results["high_vs_spy"] = {
+                "excess_cagr": round(c["excess_cagr"] * 100, 2),
+                "information_ratio": rnd(c["information_ratio"]),
+                "tracking_error": round(c["tracking_error"] * 100, 2) if c["tracking_error"] is not None else None,
+                "up_capture": round(c["up_capture"] * 100, 1) if c["up_capture"] is not None else None,
+                "down_capture": round(c["down_capture"] * 100, 1) if c["down_capture"] is not None else None,
+                "beta": rnd(c["beta"]),
+                "alpha": round(c["alpha"] * 100, 2) if c["alpha"] is not None else None,
+            }
 
     # Decade breakdown
     decades = {}
@@ -546,7 +451,7 @@ def compute_metrics(periods, universe_name):
         post_l = sum(p["low_return"] for p in post) / len(post) * 100
         post_spread = round(post_h - post_l, 1)
 
-    return {
+    output = {
         "universe": universe_name,
         "period": f"1985-2025 ({n} years)",
         "rebalancing": "annual (April 1)",
@@ -570,28 +475,51 @@ def compute_metrics(periods, universe_name):
         },
     }
 
+    if "high_vs_spy" in results:
+        output["high_vs_spy"] = results["high_vs_spy"]
+
+    return output
+
 
 def print_summary(m):
     p = m["portfolios"]
-    print("\n" + "=" * 75)
+    print("\n" + "=" * 85)
     print(f"PIOTROSKI F-SCORE BACKTEST: {m['universe']}")
-    print("=" * 75)
+    print("=" * 85)
     print(f"Period: {m['period']}")
     print(f"Rebalancing: {m['rebalancing']}")
     print(f"Costs: {m['transaction_costs']}")
-    print("-" * 75)
+    print("-" * 85)
 
-    print(f"{'Portfolio':<20} {'CAGR':>8} {'Vol':>8} {'Sharpe':>8} {'MaxDD':>8} {'%Neg':>6}")
-    print("-" * 75)
+    print(f"{'Portfolio':<20} {'CAGR':>8} {'Vol':>8} {'Sharpe':>8} {'Sortino':>8} {'Calmar':>8} {'MaxDD':>8} {'VaR95':>8}")
+    print("-" * 85)
     for name, label in [("score_8_9", "Score 8-9"), ("all_value", "All Value"),
                          ("score_0_2", "Score 0-2"), ("sp500", "S&P 500")]:
         d = p[name]
-        print(f"{label:<20} {d['cagr']:>7.1f}% {d['volatility']:>7.1f}% "
-              f"{d['sharpe']:>8.3f} {d['max_drawdown']:>7.1f}% {d['pct_negative_years']:>5.0f}%")
+        sortino = d.get('sortino')
+        calmar = d.get('calmar')
+        var95 = d.get('var_95')
+        s_str = f"{sortino:>8.3f}" if sortino is not None else f"{'N/A':>8}"
+        c_str = f"{calmar:>8.3f}" if calmar is not None else f"{'N/A':>8}"
+        v_str = f"{var95:>7.1f}%" if var95 is not None else f"{'N/A':>8}"
+        print(f"{label:<20} {d['cagr']:>7.1f}% {d['volatility']:>7.1f}% {d['sharpe']:>8.3f} "
+              f"{s_str} {c_str} {d['max_drawdown']:>7.1f}% {v_str}")
 
     print(f"\nSpread (8-9 minus 0-2): {m['spread_cagr']:.1f}% per year")
     print(f"Selection alpha (8-9 vs all): +{m['alpha_decomposition']['selection_alpha']:.1f}%")
     print(f"Avoidance alpha (all vs 0-2): +{m['alpha_decomposition']['avoidance_alpha']:.1f}%")
+
+    # Score 8-9 vs SPY comparison
+    hvs = m.get("high_vs_spy")
+    if hvs:
+        print(f"\nScore 8-9 vs S&P 500:")
+        print(f"  Excess CAGR: {hvs['excess_cagr']:+.2f}%")
+        if hvs.get('information_ratio') is not None:
+            print(f"  Information Ratio: {hvs['information_ratio']:.3f}")
+        if hvs.get('up_capture') is not None:
+            print(f"  Up Capture: {hvs['up_capture']:.1f}%  |  Down Capture: {hvs['down_capture']:.1f}%")
+        if hvs.get('beta') is not None:
+            print(f"  Beta: {hvs['beta']:.3f}  |  Alpha: {hvs['alpha']:+.2f}%")
 
     if m.get("decade_breakdown"):
         print(f"\n{'Decade':<12} {'Score 8-9':>10} {'Score 0-2':>10} {'Spread':>10}")
@@ -604,52 +532,37 @@ def print_summary(m):
         print(f"\nPre-publication (1985-1999): {pub['pre_2000_spread']:.1f}% spread")
         print(f"Post-publication (2000-2025): {pub['post_2000_spread']:.1f}% spread")
 
-    print("=" * 75)
-    print("\nData: TradingStudio (tradingstudio.finance)")
+    print("=" * 85)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Piotroski F-Score backtest via TradingStudio API")
-    parser.add_argument("--exchange", type=str, help="Exchange(s), comma-separated")
-    parser.add_argument("--preset", type=str, choices=EXCHANGE_PRESETS.keys(),
-                        help="Use a preset exchange group")
-    parser.add_argument("--global", dest="global_bt", action="store_true",
-                        help="Backtest all exchanges (no filter)")
-    parser.add_argument("--api-key", type=str, help="API key (or set TS_API_KEY env var)")
-    parser.add_argument("--base-url", type=str, help="API base URL")
-    parser.add_argument("--output", type=str, help="Output JSON file for results")
-    parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
+    parser = argparse.ArgumentParser(description="Piotroski F-Score backtest")
+    add_common_args(parser)
     args = parser.parse_args()
 
-    # Determine exchanges
-    if args.global_bt:
-        exchanges = None
-        universe_name = "Global"
-    elif args.preset:
-        preset = EXCHANGE_PRESETS[args.preset]
-        exchanges = preset["exchanges"]
-        universe_name = preset["name"]
-    elif args.exchange:
-        exchanges = [e.strip().upper() for e in args.exchange.split(",")]
-        universe_name = "_".join(exchanges) if len(exchanges) > 1 else exchanges[0]
-    else:
-        exchanges = ["NYSE", "NASDAQ", "AMEX"]
-        universe_name = "US Value (bottom 20% P/B, >$100M)"
+    exchanges, universe_name = resolve_exchanges(
+        args,
+        default_exchanges=["NYSE", "NASDAQ", "AMEX"],
+        default_name="US Value (bottom 20% P/B, >$100M)"
+    )
+    risk_free_rate = args.risk_free_rate
+    use_costs = not args.no_costs
+    periods_per_year = 1  # Annual only for Piotroski
 
-    print("=" * 75)
-    print("PIOTROSKI F-SCORE BACKTEST via TradingStudio API")
-    print(f"Universe: {universe_name}" + (f" ({', '.join(exchanges)})" if exchanges else ""))
-    print(f"Signal: Bottom {int(PB_QUINTILE*100)}% P/B, MCap > ${MKTCAP_MIN//1_000_000}M")
-    print(f"Portfolios: Score 8-9 (long), Score 0-2 (avoid), All Value (baseline)")
-    print(f"Rebalancing: Annual (April 1), 1985-2025")
+    signal_desc = f"Bottom {int(PB_QUINTILE*100)}% P/B, MCap > ${MKTCAP_MIN//1_000_000}M"
+    print_header("PIOTROSKI F-SCORE BACKTEST", universe_name, exchanges, signal_desc)
+    print(f"  Portfolios: Score 8-9 (long), Score 0-2 (avoid), All Value (baseline)")
+    print(f"  Rebalancing: Annual (April 1), 1985-2025")
+    print(f"  Costs: {'size-tiered' if use_costs else 'none'}, Rf: {risk_free_rate*100:.1f}%")
     print("=" * 75)
 
     ts = TradingStudio(api_key=args.api_key, base_url=args.base_url)
 
     # Phase 1: Fetch data
     print("\nPhase 1: Fetching data via API...")
+    rebalance_dates = generate_rebalance_dates(1985, 2025, "annual", months=[4])
     t0 = time.time()
-    con = fetch_data_via_api(ts, exchanges, verbose=args.verbose)
+    con = fetch_data_via_api(ts, exchanges, rebalance_dates, verbose=args.verbose)
     if con is None:
         print("No data available. Exiting.")
         sys.exit(1)
@@ -658,12 +571,12 @@ def main():
 
     # Phase 2: Run backtest locally
     t1 = time.time()
-    periods = run_backtest(con, verbose=args.verbose)
+    periods = run_backtest(con, rebalance_dates, use_costs=use_costs, verbose=args.verbose)
     bt_time = time.time() - t1
 
     # Phase 3: Compute and display metrics
-    metrics = compute_metrics(periods, universe_name)
-    print_summary(metrics)
+    output = build_output(periods, universe_name, risk_free_rate, periods_per_year)
+    print_summary(output)
 
     total_time = time.time() - t0
     print(f"\nTotal time: {total_time:.0f}s (fetch: {fetch_time:.0f}s, backtest: {bt_time:.0f}s)")
@@ -671,7 +584,7 @@ def main():
     # Save results
     if args.output:
         with open(args.output, "w") as f:
-            json.dump(metrics, f, indent=2)
+            json.dump(output, f, indent=2)
         print(f"Results saved to {args.output}")
 
     con.close()

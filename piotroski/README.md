@@ -31,6 +31,7 @@ A 40-year backtest of Joseph Piotroski's 9-point quality checklist applied to va
 ## Usage
 
 ```bash
+# Configure your data source (see root README)
 export TS_API_KEY="your_key_here"
 
 # Screen current US stocks with F-Score >= 8
