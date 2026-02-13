@@ -171,18 +171,21 @@ def main():
     exchange_filter = build_exchange_filter(exchanges)
 
     # Choose screen type
+    # Value screen uses lower defaults to match blog's advanced screen
     if args.value:
+        min_score = args.min_score if args.min_score != 8 else 7
+        min_mcap = args.min_mcap if args.min_mcap != 500_000_000 else 300_000_000
         screen_name = "Piotroski Value Screen"
         sql = VALUE_SCREEN_SQL.format(
-            min_score=args.min_score,
-            min_mcap=int(args.min_mcap),
+            min_score=min_score,
+            min_mcap=int(min_mcap),
             exchange_filter=exchange_filter,
         )
         columns = ["symbol", "companyName", "exchange", "sector", "piotroskiScore",
                     "price_to_book", "pe_ratio", "current_ratio", "debt_to_equity",
                     "roe_pct", "market_cap_billions"]
-        filters = (f"F-Score >= {args.min_score}, P/B < 1.5, P/E < 20, "
-                   f"MCap > ${args.min_mcap/1e9:.1f}B, ex-financials")
+        filters = (f"F-Score >= {min_score}, P/B < 1.5, P/E < 20, "
+                   f"MCap > ${min_mcap/1e9:.1f}B, ex-financials")
     else:
         screen_name = "Piotroski F-Score Screen"
         sql = SIMPLE_SCREEN_SQL.format(

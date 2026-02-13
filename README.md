@@ -15,7 +15,7 @@ Every script in this repo fetches data through the TradingStudio API, caches it 
 
 ```bash
 # 1. Clone
-git clone https://github.com/trading-studio/ts-backtests.git
+git clone https://github.com/tradingstudio-hq/ts-backtests.git
 cd ts-backtests
 
 # 2. Install dependencies
@@ -74,16 +74,19 @@ API cost per backtest run is roughly $0.30-0.50 depending on universe size.
 
 ```
 ts-backtests/
-  ts_client.py        # Shared TradingStudio API client
-  requirements.txt    # requests, duckdb
+  ts_client.py            # Shared TradingStudio API client
+  requirements.txt        # requests, duckdb
   qarp/
-    backtest.py       # Full QARP backtest (2000-2025)
-    screen.py         # Current QARP screen
-    README.md         # Strategy details
+    backtest.py           # Full QARP backtest (2000-2025)
+    screen.py             # Current QARP screen
+    generate_charts.py    # Regenerate all charts from results
+    README.md             # Strategy details
+    results/              # Pre-computed backtest results
+    charts/               # Generated charts for blog posts
   piotroski/
-    backtest.py       # Full Piotroski backtest (1985-2025)
-    screen.py         # Current Piotroski screen
-    README.md         # Strategy details
+    backtest.py           # Full Piotroski backtest (1985-2025)
+    screen.py             # Current Piotroski screen
+    README.md             # Strategy details
 ```
 
 ## License

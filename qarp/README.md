@@ -45,6 +45,9 @@ python3 qarp/backtest.py --global --output results_global.json
 
 - `backtest.py` - Full historical backtest. Fetches data via API, caches in DuckDB, runs locally.
 - `screen.py` - Instant screen on current (TTM) data. Single API call.
+- `generate_charts.py` - Regenerate all 14 charts from `results/exchange_comparison.json`.
+- `results/` - Pre-computed backtest results (exchange comparison JSON, per-exchange return CSVs).
+- `charts/` - 14 PNG charts used in blog posts (cumulative growth, annual returns, comparison).
 
 ## How the backtest works
 
