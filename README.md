@@ -1,4 +1,6 @@
-# ts-backtests
+# ts-backtests (Deprecated)
+
+> **This repo has moved to [ceta-research/backtests](https://github.com/ceta-research/backtests).** This repo is no longer maintained.
 
 Reproducible quantitative strategy backtests. Each script fetches financial data, caches it locally in DuckDB, and runs the backtest on your machine.
 
